@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "PhishLens Link Guard",
+  "version": "2.0.0",
+  "description": "Right-click any link on any webmail or webpage to inspect it locally with PhishLens without visiting or fetching it.",
+  "permissions": [
+    "contextMenus",
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "PhishLens Link Guard",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none';"
+  }
+}

@@ -1,10 +1,13 @@
 [project]
 name = "phishlens"
-version = "1.0.0"
-description = "Plain-English verdicts for pasted email headers and URLs. No network, nothing stored."
+version = "2.0.0"
+description = "Plain-English verdicts for email headers, .eml/.mbox files, Maildir folders, and URLs. Offline core, zero dependencies."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.scripts]
+phishlens = "phishlens.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest"]

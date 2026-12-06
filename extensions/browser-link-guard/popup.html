@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PhishLens Link Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>PhishLens Link Guard</h1>
+      <p class="subtitle">Local lexical URL inspection (never visits or fetches links)</p>
+    </div>
+    <button id="clear-btn" type="button" class="btn-secondary">Clear</button>
+  </header>
+
+  <section class="input-bar">
+    <form id="inspect-form">
+      <label for="link-input" class="sr-only">Paste a URL or HTML link</label>
+      <input
+        id="link-input"
+        type="text"
+        placeholder="Paste a suspicious link or <a href=...> tag"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button type="submit" class="btn-primary">Inspect</button>
+    </form>
+  </section>
+
+  <main id="app" class="content">
+    <p class="empty">Right-click any link on any webpage or webmail and choose <strong>Inspect link with PhishLens</strong>, or paste a link above.</p>
+  </main>
+
+  <footer class="footer">
+    Zero network requests. Nothing is written to disk. Every URL is defanged.
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -215,7 +215,7 @@ def _origin_hop(hops: list[Hop]) -> Hop | None:
 
 
 def _normalize(text: str) -> str:
-    text = text.replace("\r\n", "\n").replace("\r", "\n").lstrip("\n")
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").lstrip("\n")
     if text.startswith("From ") and not re.match(r"From:\s", text):
         text = text.split("\n", 1)[1] if "\n" in text else ""  # mbox separator line
     return text

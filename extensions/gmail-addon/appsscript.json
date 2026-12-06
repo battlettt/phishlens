@@ -1,0 +1,28 @@
+{
+  "timeZone": "Etc/UTC",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/gmail.addons.execute",
+    "https://www.googleapis.com/auth/gmail.addons.current.message.readonly"
+  ],
+  "addOns": {
+    "common": {
+      "name": "PhishLens",
+      "logoUrl": "https://raw.githubusercontent.com/battlettt/phishlens/main/extensions/browser-link-guard/icons/icon-128.png",
+      "layoutProperties": {
+        "primaryColor": "#1d2433",
+        "secondaryColor": "#b42318"
+      },
+      "useLocaleFromApp": true
+    },
+    "gmail": {
+      "contextualTriggers": [
+        {
+          "unconditional": {},
+          "onTriggerFunction": "onGmailMessageOpen"
+        }
+      ]
+    }
+  }
+}

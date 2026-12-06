@@ -1,0 +1,27 @@
+{
+  "manifest_version": 2,
+  "name": "PhishLens",
+  "version": "2.0.0",
+  "description": "Inspect the currently open email's headers, SPF/DKIM/DMARC authentication, and links locally with plain-English verdicts and zero network requests.",
+  "author": "battlettt",
+  "homepage_url": "https://github.com/battlettt/phishlens",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "phishlens@battlettt.github.io",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": [
+    "messagesRead"
+  ],
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "message_display_action": {
+    "default_title": "Inspect with PhishLens",
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "content_security_policy": "script-src 'self'; object-src 'none'; connect-src 'none';"
+}
