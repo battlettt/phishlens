@@ -47,6 +47,7 @@ def render_html_report(raw_message: str, source: str = "message") -> str:
         'content="default-src \'none\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"',
         f'content="{CSP}"',
     )
+    page = page.replace('<link rel="icon" href="icon.svg">', "")
     page = page.replace('<link rel="stylesheet" href="lens.css">', f"<style>\n{css}\n</style>")
     page = page.replace('<script src="slowly.js"></script>', f"<script>\n{slowly}\n</script>")
     page = page.replace('<script src="engine.js"></script>', f"<script>\n{engine}\n</script>")

@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 DEMO = Path(__file__).resolve().parent
-REFS = Path(r"C:\Users\mslow\Projects\flagship\_shots\phishlens\refs")
+REFS = Path(__file__).resolve().parents[2] / "_shots" / "phishlens" / "refs"
 OUT = 320
 
 
@@ -171,7 +171,7 @@ def _preview(seal: Image.Image, dest: Path) -> None:
     if not paper_path.is_file():
         paper_path = DEMO / "laid-envelope.png"
     paper = Image.open(paper_path).convert("RGBA").resize((OUT, OUT))
-    preview_dir = Path(r"C:\Users\mslow\Projects\flagship\_shots\phishlens")
+    preview_dir = REFS.parent
     Image.alpha_composite(paper, seal).save(preview_dir / dest.name)
 
 

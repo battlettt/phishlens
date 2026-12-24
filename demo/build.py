@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMO = Path(__file__).resolve().parent
-KIT_SLOWLY = Path(r"C:\Users\mslow\Projects\flagship\_kit\slowly.js")
+KIT_SLOWLY = ROOT.parent / "_kit" / "slowly.js"
 COPIES = (
     (ROOT / "extensions" / "shared" / "engine.js", DEMO / "engine.js"),
     (KIT_SLOWLY if KIT_SLOWLY.is_file() else DEMO / "slowly.js", DEMO / "slowly.js"),

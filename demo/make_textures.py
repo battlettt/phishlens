@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageEnhance, ImageFilter
 
 DEMO = Path(__file__).resolve().parent
-REFS = Path(r"C:\Users\mslow\Projects\flagship\_shots\phishlens\refs")
+REFS = Path(__file__).resolve().parents[2] / "_shots" / "phishlens" / "refs"
 LAID_CROP = (1800, 400, 2800, 1400)
 
 

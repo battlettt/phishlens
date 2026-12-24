@@ -30,9 +30,10 @@ def test_bench_textures_exist():
 
 
 def test_demo_slowly_copy_matches_kit():
-    kit = Path(r"C:\Users\mslow\Projects\flagship\_kit\slowly.js")
-    if kit.is_file():
-        assert (ROOT / "demo" / "slowly.js").read_bytes() == kit.read_bytes()
+    # The shared kit is published at https://battlettt.github.io/kit/slowly.js.
+    # Update this hash when the vendored copy is refreshed.
+    text = (ROOT / "demo" / "slowly.js").read_bytes().replace(b"\r\n", b"\n")
+    assert hashlib.sha256(text).hexdigest() == "eb94b69c8931257147b096bb71f94f5d235236aec1938b29a405efbf03194d0a"
 
 
 def test_html_report_is_self_contained_and_offline():

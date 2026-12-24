@@ -287,7 +287,14 @@
     article.style.top = ((radius - mag * state.y) / mag) + "px";
   }
 
+  // The printed address belongs to the made-up letters, never to a visitor's own mail.
+  function showPrintedAddress() {
+    var to = document.querySelector(".env-to");
+    if (to) to.classList.toggle("hidden", state.mode === "own" || state.mode === "report");
+  }
+
   function placeLens() {
+    showPrintedAddress();
     var rect = stage.getBoundingClientRect();
     var radius = (lens.offsetWidth / 2) || 98;
     var handlePad = rect.width < 420 ? 36 : 28;
