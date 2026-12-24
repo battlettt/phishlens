@@ -55,6 +55,10 @@ DANGEROUS_SCHEMES = frozenset({"javascript", "data", "vbscript"})
 OPAQUE_SCHEMES = frozenset({"mailto", "tel", "sms", "javascript", "data", "vbscript", "about"})
 NORMAL_PORTS = {"http": 80, "https": 443, "ftp": 21}
 
+# Zero-width, soft hyphen, bidi overrides, and BOM. These do not print, so a
+# host or path can hide extra letters from a casual reader.
+INVISIBLE_RE = re.compile("[\u00ad\u200b-\u200d\u2060\ufeff\u202a-\u202e\u2066-\u2069]")
+
 _SCHEME_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.-]*):")
 _PLAIN_URL_RE = re.compile(r"(?i)\b(?:(?:https?|ftp)://|www\.)[^\s<>\"'`]+")
 _HOST_IN_TEXT_RE = re.compile(
@@ -158,6 +162,11 @@ def analyze_url(raw: str, display_text: str | None = None) -> UrlReport:
     add = lambda sev, title, detail: findings.append(Finding(sev, title, detail))
     host = domains.normalize_host(unquote(parsed.host))
     shown_host = defang_domain(host) if host else "(none)"
+
+    if INVISIBLE_RE.search(raw) or INVISIBLE_RE.search(display_text or ""):
+        add(HIGH, "The link hides invisible characters",
+            "Zero-width or direction-override characters do not print. They can disguise "
+            "the site name or reverse how the rest of the address is read.")
 
     if parsed.scheme in DANGEROUS_SCHEMES:
         add(HIGH, f"The link runs code or embeds content ({parsed.scheme}:) instead of opening a website",

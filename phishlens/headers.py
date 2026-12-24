@@ -18,7 +18,7 @@ from email.utils import getaddresses, parseaddr, parsedate_to_datetime
 
 from . import domains
 from .defang import defang_domain, defang_email
-from .urls import TRACKING_TITLE, UrlReport, analyze_url, extract_links
+from .urls import INVISIBLE_RE, TRACKING_TITLE, UrlReport, analyze_url, extract_links
 from .verdict import HIGH, INFO, LOW, MEDIUM, Finding, Verdict, decide, worst
 
 PASS = "pass"
@@ -32,6 +32,13 @@ ROLE_WORDS = ("support", "security", "admin", "administrator", "helpdesk", "help
               "mail delivery", "account team", "verification", "customer service")
 
 _DOMAINISH = re.compile(r"(?i)\b(?:[a-z0-9-]+\.)+[a-z]{2,63}\b")
+_HIDDEN_CSS = re.compile(
+    r"(?is)(?:display\s*:\s*none|visibility\s*:\s*hidden|"
+    r"font-size\s*:\s*0(?:px|pt|em|%)?|opacity\s*:\s*0(?:\.0+)?|"
+    r"max-height\s*:\s*0(?:px)?|line-height\s*:\s*0)"
+)
+_HTML_COMMENT = re.compile(r"(?s)<!--(.*?)-->")
+_HIDDEN_ATTR = re.compile(r"(?i)\shidden(?:\s|=|>|/)")
 
 
 @dataclass(frozen=True)
@@ -277,6 +284,10 @@ def analyze_headers(text: str) -> HeaderReport:
     _check_unsubscribe(report)
 
     body = _body_text(msg) if msg.get_payload() else ""
+    _check_invisible(report, report.from_addr.display if report.from_addr else "",
+                     report.from_addr.address if report.from_addr else "",
+                     report.subject, body)
+    _check_hidden_html(report, body)
     for url, label in extract_links(body):
         link = analyze_url(url, label)
         report.links.append(link)
@@ -656,6 +667,31 @@ def _check_message_id(report: HeaderReport, from_domain: str, rp_domain: str, au
         add(INFO, "The Message-ID was created by a different domain",
             f"The Message-ID comes from {defang_domain(mid_domain)}. Mail services often do "
             "this, so it only matters alongside other warning signs.")
+
+
+def _check_invisible(report: HeaderReport, *parts: str) -> None:
+    blob = "\n".join(part for part in parts if part)
+    if blob and INVISIBLE_RE.search(blob):
+        report.findings.append(Finding(
+            MEDIUM, "The message hides characters that do not print",
+            "Zero-width or direction-override characters can disguise a name, address, "
+            "or link. A casual reader never sees them."))
+
+
+def _check_hidden_html(report: HeaderReport, body: str) -> None:
+    if not body or "<" not in body:
+        return
+    if _HIDDEN_CSS.search(body) or _HIDDEN_ATTR.search(body):
+        report.findings.append(Finding(
+            MEDIUM, "The message contains text or links hidden with CSS",
+            "display:none, visibility:hidden, or zero-size type can hide a second "
+            "message from the inbox view. The lens still reads it."))
+    for comment in _HTML_COMMENT.findall(body):
+        if extract_links(comment):
+            report.findings.append(Finding(
+                LOW, "An HTML comment in the message contains a link",
+                "Comments are invisible in most mail readers. PhishLens still reads them."))
+            return
 
 
 def _check_unsubscribe(report: HeaderReport) -> None:

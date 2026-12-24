@@ -171,3 +171,9 @@ def test_extract_links_from_html_skips_labels_and_mailto():
     html = ('<p>Hi <a href="https://evil.example/">https://www.bank.com</a> '
             '<a href="mailto:a@b.com">mail</a> <a href="#top">top</a></p>')
     assert extract_links(html) == [("https://evil.example/", "https://www.bank.com")]
+
+
+def test_invisible_characters_in_a_url_are_flagged():
+    report = analyze_url("https://pay\u200bpal.example/login")
+    assert has(report, "invisible characters", HIGH)
+    assert report.verdict.level == LIKELY_PHISHING

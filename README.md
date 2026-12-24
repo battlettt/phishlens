@@ -32,8 +32,19 @@ you never have to copy and paste raw headers by hand:
    an opt-in read-only IMAP checker, plus the original pasted-header, URL, and
    `--demo` modes.
 
-A static browser showcase with precomputed verdicts is also available in
-[`demo/index.html`](demo/index.html).
+## The lens
+
+Open [`demo/index.html`](demo/index.html) (or serve the `demo/` folder). A letter
+lies on a bench. Drag the magnifier: under the glass the display name becomes
+the real address, link text becomes the real destination, and hidden text
+appears. Wax seals for SPF, DKIM, and DMARC follow the live engine. Drop your
+own `.eml` or paste source. The page sets `connect-src 'none'` and makes no
+network requests.
+
+The old static walkthrough is still at [`demo/showcase.html`](demo/showcase.html).
+
+Tool improvement: `python -m phishlens report file.eml --html` writes the same
+lens view as one offline HTML file. See [`docs/instrument.md`](docs/instrument.md).
 
 ## Safety guarantees
 
@@ -164,6 +175,7 @@ pbpaste | python -m phishlens --headers          # macOS clipboard
 python -m phishlens --url "https://bit.ly/3abc"  # one or more links
 python -m phishlens --url '<a href="https://evil.example/">paypal.com</a>'
 python -m phishlens --demo                       # built-in phishing + legitimate samples
+python -m phishlens report mail.eml --html       # offline lens report for a colleague
 ```
 
 ## Testing and parity verification
@@ -257,5 +269,7 @@ extensions/
   browser-link-guard/  Chrome / Edge MV3 right-click link inspector
 tests/                 header, URL, CLI/safety, inbox/watch/IMAP, and JS parity tests
 examples/              sample header files
-demo/index.html        static showcase with precomputed verdicts
+demo/                  live lens bench (engine copied by demo/build.py)
+demo/showcase.html     old static walkthrough with precomputed verdicts
+docs/instrument.md     how the lens maps to the engine
 ```

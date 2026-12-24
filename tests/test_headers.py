@@ -356,3 +356,23 @@ def test_tracking_link_in_authenticated_newsletter_is_not_suspicious():
     report = analyze_headers(message(extra="Content-Type: text/html", body=body))
     assert has(report, "click-tracking service", INFO)
     assert report.verdict.level == LOOKS_SAFE
+
+
+def test_css_hidden_html_is_flagged():
+    body = ('<p>Hello</p><div style="display:none">'
+            '<a href="https://evil.example/login">https://www.paypal.com</a></div>')
+    report = analyze_headers(message(extra="Content-Type: text/html", body=body))
+    assert has(report, "hidden with CSS", MEDIUM)
+    assert has(report, "link in the message is dangerous", HIGH)
+
+
+def test_html_comment_link_is_noted():
+    body = '<p>See you tomorrow.</p><!-- <a href="https://evil.example/x">click</a> -->'
+    report = analyze_headers(message(extra="Content-Type: text/html", body=body))
+    assert has(report, "HTML comment", LOW)
+
+
+def test_invisible_characters_in_the_subject_are_flagged():
+    text = message().replace("Subject: Hello", "Subject: Pay\u200bPal receipt")
+    report = analyze_headers(text)
+    assert has(report, "characters that do not print", MEDIUM)

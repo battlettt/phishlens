@@ -116,7 +116,14 @@ def test_source_has_no_network_mail_or_storage_code():
         r"|\bopen\([^)]*[\"'][wax]b?\+?[\"']|\.write_(?:text|bytes)\(|tempfile",
         re.M)
     for path in (ROOT / "phishlens").glob("*.py"):
-        match = banned.search(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        if path.name in {"cli.py", "html_report.py"}:
+            # report --html writes one file the user asked for; analysis still stays offline.
+            text = "\n".join(
+                line for line in text.splitlines()
+                if "write_text" not in line and "read_text" not in line
+            )
+        match = banned.search(text)
         assert not match, f"{path.name} contains {match.group(0)!r}"
 
 
@@ -128,9 +135,10 @@ def test_example_files_match_builtin_samples():
 
 def test_demo_page_is_labeled_and_has_no_live_links_except_the_repo():
     page = (ROOT / "demo" / "index.html").read_text(encoding="utf-8")
-    assert "static showcase, not a live analyzer" in page
-    assert "Sample 1 of 2" in page and "Sample 2 of 2" in page
-    assert "LIKELY PHISHING" in page and "LOOKS SAFE" in page
+    assert "connect-src 'none'" in page
+    assert "no network requests" in page.lower()
     links = set(re.findall(r"(?i)\b(?:https?|ftp)://[^\s\"'<>]+", page))
     assert links == {"https://github.com/battlettt/phishlens"}
-    assert "<script" not in page.lower()
+    showcase = (ROOT / "demo" / "showcase.html").read_text(encoding="utf-8")
+    assert "static showcase, not a live analyzer" in showcase
+    assert "Sample 1 of 2" in showcase and "Sample 2 of 2" in showcase

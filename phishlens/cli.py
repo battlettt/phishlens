@@ -47,6 +47,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     subparsers = parser.add_subparsers(dest="command", metavar="COMMAND")
 
+    p_report = subparsers.add_parser(
+        "report",
+        help="write a self-contained HTML lens report for one .eml file")
+    p_report.add_argument("path", metavar="FILE",
+                          help="path to a .eml or raw RFC 5322 email file")
+    p_report.add_argument("--html", action="store_true", required=True,
+                          help="write the lens view as one offline HTML file")
+    p_report.add_argument("-o", "--output", metavar="FILE", default=None,
+                          help="output path (default: FILE with .html suffix)")
+
     p_inspect = subparsers.add_parser(
         "inspect",
         help="inspect one or more .eml, .mbox, or raw message files directly")
@@ -167,6 +177,20 @@ def _format_inspected(messages: list[InspectedMessage], errors: list[tuple[str, 
             err_lines.append(f"  - {src}: {err}")
         output = output + "\n" + "\n".join(err_lines)
     return output
+
+
+def run_report(path: str, output: str | None = None) -> str:
+    from pathlib import Path
+
+    from .html_report import render_html_report
+    from .inbox import read_raw_message
+
+    source = Path(path)
+    raw = read_raw_message(source)
+    html = render_html_report(raw, source=source.name)
+    dest = Path(output) if output else source.with_suffix(".html")
+    dest.write_text(html, encoding="utf-8")
+    return f"Wrote offline lens report to {dest}"
 
 
 def run_inspect(paths: list[str], as_json: bool = False) -> str:
@@ -291,7 +315,9 @@ def main(argv: list[str] | None = None, stdin=None, stdout=None, stderr=None) ->
     if hasattr(stdout, "reconfigure"):
         stdout.reconfigure(errors="replace")
     try:
-        if args.command == "inspect":
+        if args.command == "report":
+            output = run_report(args.path, args.output)
+        elif args.command == "inspect":
             output = run_inspect(args.paths, as_json=bool(args.as_json or args.json))
         elif args.command == "scan-dir":
             output = run_scan_dir(args.directory, recursive=not args.no_recursive,

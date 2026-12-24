@@ -178,6 +178,10 @@ var PhishLens = (function () {
   var DANGEROUS_SCHEMES = new Set(["javascript", "data", "vbscript"]);
   var OPAQUE_SCHEMES = new Set(["mailto", "tel", "sms", "javascript", "data", "vbscript", "about"]);
   var NORMAL_PORTS = { http: 80, https: 443, ftp: 21 };
+  var INVISIBLE_RE = /[\u00ad\u200b-\u200d\u2060\ufeff\u202a-\u202e\u2066-\u2069]/;
+  var HIDDEN_CSS_RE = /(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:px|pt|em|%)?|opacity\s*:\s*0(?:\.0+)?|max-height\s*:\s*0(?:px)?|line-height\s*:\s*0)/i;
+  var HTML_COMMENT_RE = /<!--([\s\S]*?)-->/g;
+  var HIDDEN_ATTR_RE = /\shidden(?:\s|=|>|\/)/i;
 
   var SUMMARIES = {
     "email|LIKELY PHISHING":
@@ -983,6 +987,12 @@ var PhishLens = (function () {
     }
     var host = normalizeHost(safeUnquote(parsed.host));
     var shownHost = host ? defangDomain(host) : "(none)";
+
+    if (INVISIBLE_RE.test(String(raw || "")) || INVISIBLE_RE.test(String(displayText || ""))) {
+      add(HIGH, "The link hides invisible characters",
+        "Zero-width or direction-override characters do not print. They can disguise " +
+        "the site name or reverse how the rest of the address is read.");
+    }
 
     if (DANGEROUS_SCHEMES.has(parsed.scheme)) {
       add(HIGH, "The link runs code or embeds content (" + parsed.scheme + ":) instead of opening a website",
@@ -2022,6 +2032,45 @@ var PhishLens = (function () {
     }
   }
 
+  function checkInvisible(report) {
+    var blob = "";
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) blob += arguments[i] + "\n";
+    }
+    if (blob && INVISIBLE_RE.test(blob)) {
+      report.findings.push({
+        severity: MEDIUM,
+        title: "The message hides characters that do not print",
+        detail: "Zero-width or direction-override characters can disguise a name, address, " +
+          "or link. A casual reader never sees them."
+      });
+    }
+  }
+
+  function checkHiddenHtml(report, body) {
+    if (!body || body.indexOf("<") === -1) return;
+    if (HIDDEN_CSS_RE.test(body) || HIDDEN_ATTR_RE.test(body)) {
+      report.findings.push({
+        severity: MEDIUM,
+        title: "The message contains text or links hidden with CSS",
+        detail: "display:none, visibility:hidden, or zero-size type can hide a second " +
+          "message from the inbox view. The lens still reads it."
+      });
+    }
+    HTML_COMMENT_RE.lastIndex = 0;
+    var comment;
+    while ((comment = HTML_COMMENT_RE.exec(body)) !== null) {
+      if (extractLinks(comment[1]).length) {
+        report.findings.push({
+          severity: LOW,
+          title: "An HTML comment in the message contains a link",
+          detail: "Comments are invisible in most mail readers. PhishLens still reads them."
+        });
+        return;
+      }
+    }
+  }
+
   function checkUnsubscribe(report) {
     for (var i = 0; i < report.list_unsubscribe.length; i++) {
       var target = report.list_unsubscribe[i];
@@ -2112,6 +2161,10 @@ var PhishLens = (function () {
     checkReceived(report, fromDomain, rpDomain, auth);
     checkMessageId(report, fromDomain, rpDomain, auth);
     checkUnsubscribe(report);
+
+    checkInvisible(report, report.from_addr ? report.from_addr.display : "",
+      report.from_addr ? report.from_addr.address : "", report.subject, bodyText || "");
+    checkHiddenHtml(report, bodyText || "");
 
     var links = extractLinks(bodyText || "");
     for (var i = 0; i < links.length; i++) {

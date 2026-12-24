@@ -131,7 +131,9 @@ def test_scan_dir_handles_maildir_layout_and_skips_tmp_and_sidecars():
         (root / "tmp").mkdir()
 
         (root / "new" / "1730560001.M1P1.host").write_text(PHISHING_SAMPLE, encoding="utf-8")
-        (root / "cur" / "1730560002.M2P2.host:2,S").write_text(LEGITIMATE_SAMPLE, encoding="utf-8")
+        # Windows cannot store ':' in a filename; Maildir flags then live after '!'.
+        cur_name = "1730560002.M2P2.host!2,S" if os.name == "nt" else "1730560002.M2P2.host:2,S"
+        (root / "cur" / cur_name).write_text(LEGITIMATE_SAMPLE, encoding="utf-8")
         (root / "tmp" / "partial.eml").write_text(PHISHING_SAMPLE, encoding="utf-8")
         (root / "new" / "ignore.phishlens.json").write_text("{}", encoding="utf-8")
         (root / "new" / ".hidden").write_text(PHISHING_SAMPLE, encoding="utf-8")

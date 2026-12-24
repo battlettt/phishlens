@@ -56,6 +56,7 @@ def run_node(script: str, payload: dict | list | str | None = None) -> dict:
         input=json.dumps(payload) if payload is not None else "",
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=30,
     )
@@ -98,6 +99,7 @@ URL_FIXTURES = [
     ("https://%70%61%79%70%61%6c.evil.example/", None),
     ("https://evil.example\\@paypal.com/", None),
     ("hxxps://paypa1[.]com/login", None),
+    ("https://pay\u200bpal.example/login", None),
 ]
 
 
@@ -273,6 +275,18 @@ def _build_header_fixtures() -> list[tuple[str, str]]:
             ),
         ),
         ("multipart_mime_base64_html", multipart_eml),
+        (
+            "css_hidden_html",
+            make_msg(
+                extra="Content-Type: text/html",
+                body='<p>Hello</p><div style="display:none">'
+                     '<a href="https://evil.example/login">https://www.paypal.com</a></div>',
+            ),
+        ),
+        (
+            "invisible_subject",
+            make_msg().replace("Subject: Hello", "Subject: Pay\u200bPal receipt"),
+        ),
     ]
 
 
