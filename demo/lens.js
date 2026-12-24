@@ -598,12 +598,18 @@
     if (!state.report) return;
     var level = state.report.verdict.level;
     var cse = currentCase();
+    if (state.mode === "cases") {
+      state.stamped = "safe";
+      showAfter();
+    }
     Slowly.state("broken", "You trusted the letter.");
     if (cse && cse.engineNote) {
       return;
     }
     if (level === "LIKELY PHISHING" || level === "SUSPICIOUS") {
       Slowly.state("held", "The engine caught the letter.");
+    } else {
+      Slowly.state("held", "This one was safe to trust.");
     }
   });
 
