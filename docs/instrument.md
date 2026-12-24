@@ -52,3 +52,11 @@ python -m http.server 32671 --directory demo
 ```
 
 Open `http://127.0.0.1:32671/`. Relative URLs only. The lead hosts the folder at `https://battlettt.github.io/phishlens/demo/`.
+
+## Image sources
+
+The paper and wax textures are cropped from three photographs listed as public domain on Wikimedia Commons (checked 2026-12-24). The blotter and postmark are generated in code.
+
+- `laid-letter.jpg`, `laid-envelope.jpg`: [Laid watermark, Robert C. Williams Paper Museum](https://commons.wikimedia.org/wiki/File:Laid_watermark_-_Robert_C._Williams_Paper_Museum_-_DSC00496.JPG), by Daderot.
+- `wax-ok.png`, `wax-missing.png`: [Gewerbeverein Koenigreich Hannover seal, 1846](https://commons.wikimedia.org/wiki/File:Gewerbeverein_Koenigreich_Hannover_Direktion_1846_Wachssiegel.jpg), maker unknown.
+- `wax-broken.png`: [Lakzegel op lompenpapier, GRID Grafisch Museum Groningen](https://commons.wikimedia.org/wiki/File:Lakzegel_op_lompenpapier_-_GRID_Grafisch_Museum_Groningen.jpg), by Anton Tiktak / Collectie Groningen.
